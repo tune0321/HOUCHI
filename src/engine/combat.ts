@@ -1,3 +1,4 @@
+import {makeGear,storeGear} from './equipment'
 import {stages,config,type Stage} from '../data/world'
 import {skills} from '../data/skills'
 import {wave,event,log,visit,type Game} from './state'
@@ -7,6 +8,7 @@ function reward(g:Game,s:Stage,p:Stats){
  const xp=Math.round(s.xp*(1+p.b.xp/100)),gold=Math.round(s.gold*(1+p.b.gold/100))
  g.kills++;g.xp+=xp;g.gold+=gold;g.totalXp+=xp;g.totalGold+=gold
  event(g,'loot','+'+xp+' EXP　+'+gold+' G')
+ if(g.kills===config.firstGear||Math.random()*100<s.itemChance*(1+p.b.drop/100))storeGear(g,makeGear(g,s))
  g.clears[g.stage]++
  if(g.clears[g.stage]===s.need){
   g.unlocked=Math.max(g.unlocked,Math.min(49,g.stage+1))

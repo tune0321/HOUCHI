@@ -1,0 +1,16 @@
+.controls{margin:16px 0;justify-content:space-between}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.tiles.four{grid-template-columns:repeat(4,1fr)}
+.game .tile{position:relative;border-color:currentColor;flex-direction:column;background:radial-gradient(ellipse at 50% 38%,#293856,#091222 80%);font-size:12px;padding:8px 2px;min-width:0}
+.tile:disabled .icon{filter:grayscale(1)}
+.tile svg{position:absolute;right:4px;top:4px}
+.tile span{font-size:11px}
+.r2 img,.r3 img,.r4 img,.r5 img,.r6 img{filter:drop-shadow(0 0 5px currentColor)}
+.r6{animation:rainbow 3s infinite linear}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+.compare{display:flex;text-align:center}.compare>div{flex:1}
+.detail{margin:10px 4px;padding:14px 4px;background:#070f21;border:1px solid currentColor;border-radius:6px;text-align:center;font-size:13px}
+.detail strong{font:700 18px var(--serif)}
+.rare{position:fixed;pointer-events:none;z-index:4;top:40%;left:50%;translate:-50%;width:min(100%,670px);background:linear-gradient(90deg,transparent,#431f77de 25% 75%,transparent);color:#fff2b3;text-shadow:0 0 10px #ffe176;text-align:center;font:700 23px var(--serif);padding:19px;animation:rare 3s forwards}
+@keyframes rare{0%{scale:1.8;opacity:0}15%{scale:1;filter:brightness(2)}85%{opacity:1}100%{opacity:0}}
+@media(max-width:760px){.tiles{gap:6px;grid-template-columns:repeat(3,1fr)}.tile .icon{max-width:90%}.controls{gap:6px}.game .controls button{padding:6px 9px;font-size:13px}.detail strong{font-size:15px}.detail{font-size:11px}}

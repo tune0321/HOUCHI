@@ -1,3 +1,5 @@
+import {Equipment} from './ui/Equipment'
+import {Shield} from 'lucide-react'
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Swords,UserRound,Settings,Coins,Gem} from 'lucide-react'
@@ -30,8 +32,9 @@ function Play({g}:{g:Game}){
  },[g])
  const p=stats(g)
  const notice=g.events.findLast(e=>e.type==='notice'&&g.time-e.at<2)?.value
- const pages=[<Battle/>,<Character/>,<section className="panel"><Title>設定</Title><p>セーブ先　このブラウザ（自動保存）</p><button onClick={()=>{g.auto=!g.auto;update()}}>自動進行　{g.auto?'ON':'OFF'}</button></section>]
- const nav=[['戦闘',Swords],['キャラクター',UserRound],['設定',Settings]] as const
+ const rare=g.events.findLast(e=>e.type==='rare'&&g.time-e.at<3)
+ const pages=[<Battle/>,<Character/>,<Equipment/>,<section className="panel"><Title>設定</Title><p>セーブ先　このブラウザ（自動保存）</p><button onClick={()=>{g.auto=!g.auto;update()}}>自動進行　{g.auto?'ON':'OFF'}</button></section>]
+ const nav=[['戦闘',Swords],['キャラクター',UserRound],['装備',Shield],['設定',Settings]] as const
  return <Context.Provider value={{g,go,update,toast}}><main className="game"><div className="wrap">
  <header className="hud"><div className="profile"><div className="avatar" style={{backgroundImage:'url(/art/class'+g.job+'.webp)'}}/><div><small>Lv.{g.lv}　{jobs[g.job].name}</small><h3>{g.name}</h3><b>戦闘力　{num(p.power)}</b></div></div>
  <div className="bars"><Bar label="HP" val={g.hp} max={p.hp}/><Bar label="MP" val={g.mp} max={p.mp}/><Bar label="EXP" val={g.xp} max={config.xp(g.lv)}/></div>
@@ -39,7 +42,7 @@ function Play({g}:{g:Game}){
  {failed&&<p role="alert">保存できません。ブラウザの空き容量と設定をご確認ください。</p>}
  {pages[tab]}</div>
  <nav>{nav.map(([label,Icon],i)=><button key={i} aria-pressed={tab===i} onClick={()=>{go(i);window.scrollTo(0,0)}}><Icon/>{label}{i===1&&g.points>0&&<i/>}</button>)}</nav>
- {(message||notice)&&<div className="toast">{message||notice}</div>}
+ {rare&&<div key={rare.id} className="rare">✦　{rare.value}　✦</div>}{(message||notice)&&<div className="toast">{message||notice}</div>}
  </main></Context.Provider>
 }
 function App(){
