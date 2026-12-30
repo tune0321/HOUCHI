@@ -1,0 +1,14 @@
+import {jobs} from '../data/world'
+import {type Game,type Bonus} from './state'
+export function stats(g:Game){
+ const j=jobs[g.job],a=g.alloc,l=g.lv-1
+ const b:Record<Bonus,number>={hp:0,mp:0,atk:0,def:0,speed:0,crit:0,critDmg:0,dodge:0,xp:0,gold:0,drop:0,egg:0}
+ const hp=Math.round((j.hp*(1+l*.09)+a.hp*18)*(1+b.hp/100)),mp=j.mp+l*2+a.mp*6
+ const atk=Math.round((j.atk*(1+l*.084)+a.atk*2)*(1+b.atk/100))
+ const def=Math.round(j.def*(1+l*.07)+a.def*1.6)
+ const speed=Math.min(3.8,j.speed*(1+(b.speed+a.speed*2)/100))
+ const crit=Math.min(85,j.crit+a.crit*1.2+b.crit),critDmg=155+a.critDmg*4+b.critDmg,dodge=Math.min(65,j.dodge+a.dodge*.85+b.dodge)
+ const power=Math.round(atk*speed*7*(1+crit*(critDmg-100)/10000)+(hp*.28+def*4)*(1+dodge/100)+mp*.2)
+ return {hp,mp,atk,def,speed,crit,critDmg,dodge,power,b}
+}
+export type Stats=ReturnType<typeof stats>

@@ -1,0 +1,89 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f6d798;--edge:#82704c;--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#f4f3ed;font:14px/1.6 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+button,select,input{font:inherit}button,select{cursor:pointer}button{color:inherit}button:disabled{opacity:.43;cursor:default}
+button:focus-visible{outline:2px solid #fff}
+.game{min-height:100svh;background:linear-gradient(#020711a8,#030915df),url(/art/world.webp) center/cover fixed;padding-bottom:112px}
+.wrap{width:min(1140px,96%);margin:auto;padding-top:16px}
+h3,h4,p{margin:.6em 0}h3,h4{font:600 18px var(--serif);color:var(--gold)}h4{font-size:16px}
+small,.muted{color:#aab8cf;font-size:12px}b{color:var(--gold)}
+.row,.profile,.hud,.money span,.reports h3,.reports h3 small{display:flex;align-items:center;gap:12px}
+.row{flex-wrap:wrap}.center{justify-content:center}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel,.hud,.stagebar,.skillstrip{background:linear-gradient(130deg,#15233aef,#080f20f7);border:1px solid var(--edge);box-shadow:0 6px 18px #0005,inset 0 0 0 3px #050e1a,inset 0 0 0 4px #c6a87827;border-radius:7px;padding:20px;min-width:0}
+.panel{position:relative}
+.hud{justify-content:space-between;margin-bottom:16px;padding:13px 24px}
+.profile h3{margin:0;max-width:12em;overflow-wrap:anywhere;color:white}.profile small{color:var(--gold)}
+.avatar{width:76px;aspect-ratio:1;background-size:cover;background-position:50% 3%;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 0 3px #73512e}
+.bars{width:40%;display:grid;gap:5px}
+.bar{background:#040a14;border:1px solid #766c59;height:19px;position:relative;text-align:center;line-height:17px;border-radius:4px;overflow:hidden;font-weight:bold;font-size:12px;text-shadow:0 1px 3px #000}
+.bar i{position:absolute;inset:0;background:linear-gradient(#ff8d80,#bf2c47 54%,#ea5466);transition:width .25s}
+.bar b{position:absolute;left:6px;color:#fff}.bar span{position:relative}
+.MP i{background:linear-gradient(#70d9ff,#2664bc 54%,#428dfd)}
+.EXP i{background:linear-gradient(#ffda6a,#ae7119 54%,#fbaf42)}
+.money span{background:#050a16;margin:4px 0;border:1px solid #67583e;color:var(--gold);border-radius:24px;padding:3px 14px;min-width:148px;font-weight:bold;justify-content:space-between}
+.money span+span{color:#a0ddff}.money svg{width:20px}
+.game button,.game select{background:linear-gradient(#263852,#121d32);border:1px solid #9a845a;border-radius:4px;min-height:39px;padding:7px 14px;color:#f9e9c4;box-shadow:inset 0 1px #fff2,0 2px 3px #0004;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.18s}
+.game select{background-color:#101b2d;max-width:100%}
+.game button:not(:disabled):hover,.game .on{filter:brightness(1.16);box-shadow:0 0 8px #fdb2326e;border-color:var(--gold)}
+.game button[aria-pressed=true],.game .on{background:linear-gradient(#5a4324,#211e1e);color:var(--gold);border-color:var(--gold)}
+.game button.gold{color:#351d07;font-weight:700;background:linear-gradient(#ffecb2,#e2aa48);border-color:#ffdc8e}
+.game button.danger{color:#ffa5a0;border-color:#af6662}
+.wide{width:100%;margin-top:12px}
+.stagebar{justify-content:space-between;text-align:center;padding:10px 18px;border-radius:7px 7px 0 0;border-bottom:0}
+.stagebar h3{margin:0;font-size:21px}.stagebar small{color:var(--gold);letter-spacing:.12em}
+.stagebar button{width:150px}
+.arena{height:clamp(265px,36svh,395px);position:relative;overflow:hidden;border-inline:1px solid var(--edge);isolation:isolate}
+.land{position:absolute;inset:0;background-size:cover;z-index:-1;box-shadow:inset 0 -35px 50px #01051477,inset 0 25px 40px #01051466}
+.mission,.enemyName{position:absolute;top:12px;left:50%;translate:-50% 0;text-align:center;padding:3px 14px;color:white;background:#061426cc;border-radius:20px;text-shadow:0 1px 3px black;font-size:13px;white-space:nowrap}
+.unit{position:relative;width:clamp(52px,12vw,148px);aspect-ratio:1;filter:drop-shadow(0 5px 2px #02070970)}
+.player,.targets{position:absolute;bottom:15%}.player{left:19%;width:clamp(70px,15vw,178px)}
+.unit img{display:block;width:100%;height:auto;animation:breathe 1.8s infinite ease-in-out;transform-origin:center bottom}
+.targets{right:8%;display:flex;gap:1vw}.targets .unit:nth-child(2){margin-top:10px}.boss .unit{width:clamp(118px,21vw,218px)}
+.enemyName{top:auto;bottom:104%;padding:2px 5px 4px;border-radius:4px;min-width:78%;font-size:12px}
+.enemyName div{height:5px;background:#090f1e}.enemyName i{display:block;height:100%;background:#ff6557;transition:width .2s}
+.lunge{animation:swing .38s ease-out}.targets .lunge{--dir:-1}
+.shield{position:absolute;inset:-8%;border:3px solid #b3f9ff;border-radius:50%;box-shadow:inset 0 0 20px #77fcff}
+.cut{position:absolute;inset:45% -15%;background:#fff;border-radius:100%;box-shadow:0 0 12px 4px #ffbc37;animation:cut .37s forwards}
+.fly{position:absolute;pointer-events:none;color:#fff;text-shadow:0 2px 3px black,1px 0 3px black;left:38%;top:30%;animation:fly 1.2s forwards;font:bold 32px Georgia,serif;white-space:nowrap}
+.crit{color:#ffed63;font-size:42px}.hurt{color:#ff8782;left:24%;top:45%;font-size:24px}.loot{top:92%;font-size:18px;color:#ffebaf;left:45%}.skill{color:#fdf0c2}.fly.skill{left:18%;top:34%;font:700 20px var(--serif)}.drop{font-size:19px;top:70%;left:56%;color:#ffe09b}
+.fallen{position:absolute;inset:0;display:grid;place-items:center;background:#020715aa}
+@keyframes swing{35%{transform:translateX(calc(var(--dir,1)*36%)) rotate(5deg)}}
+@keyframes breathe{50%{transform:scale(.99,.96) translateY(-3px)}}
+@keyframes cut{from{transform:rotate(-45deg) scale(.2)}to{transform:rotate(-45deg) scale(1.4,.05);opacity:0}}
+@keyframes fly{0%{scale:.6}20%{scale:1.2}80%{opacity:1}100%{translate:0 -64px;opacity:0}}
+.skillstrip{border-radius:0 0 7px 7px;display:flex;justify-content:center;text-align:center;padding:10px 5%;margin-bottom:16px}
+.skillstrip div{flex:1;border-right:1px solid #c7ae684a}.skillstrip div:last-child{border:0}
+.skillstrip small{display:block}.muted b,.muted h3{color:#8591a4}
+.reports .panel{padding:13px 22px}.reports h3{margin:0 0 8px;border-bottom:1px solid #b6a27642;padding-bottom:8px;gap:8px}
+.reports h3 small,.skill small{margin-left:auto;gap:4px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px}.metrics strong{display:block;color:#ffefc8;font:600 20px Georgia}
+.history{max-height:110px;overflow:auto;font-size:13px;line-height:2}.history small{margin-right:12px;font-variant-numeric:tabular-nums}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #cea766;background:linear-gradient(#16243c,#050d1c);box-shadow:0 -6px 20px #05071188;z-index:3}
+.game nav button{position:relative;flex-direction:column;gap:3px;width:min(12.5%,142px);background:none;box-shadow:none;border:0;border-inline:1px solid #b7985a30;border-radius:0;padding:12px 0;color:#c4cddc;font-size:13px}
+.game nav button[aria-pressed=true]{box-shadow:inset 0 2px #ffdd82;background:linear-gradient(#926c3788,#362b2280);color:#ffe2a5}
+nav svg{width:26px;height:26px}nav i{position:absolute;top:10px;right:28%;width:8px;height:8px;border-radius:50%;background:#ff7761;box-shadow:0 0 6px #ff4d1a}
+.stat,.panel .skill{padding:9px 0;border-top:1px solid #bda45635}.stat span{flex:1}.stat small{min-width:34px}.skill h3{display:flex;align-items:center}
+dialog{padding:0;border:0;border-radius:8px;max-width:min(94%,590px);max-height:88svh;width:100%;background:#0a1526;color:inherit}
+dialog::backdrop{background:#010612bd;backdrop-filter:blur(4px)}
+.game .close{position:absolute;top:10px;right:10px;padding:6px;min-height:32px}
+dialog select{width:100%}.tabs{margin:12px 0;flex-wrap:nowrap;gap:5px}.tabs button{flex:1;padding-inline:2px;white-space:nowrap}.tabs svg{width:14px}
+.vista{background-size:cover;padding:15px;text-align:center;text-shadow:0 1px 3px black;margin:12px 0}.vista h3{color:white}
+.mini{text-align:center}.icon{display:block;object-fit:contain;margin:auto}
+.toast{position:fixed;top:15%;left:50%;translate:-50%;pointer-events:none;background:linear-gradient(90deg,transparent,#0a1022fa 20% 80%,transparent);width:min(95%,530px);color:#ffdb85;text-shadow:0 0 12px #ffbd39a1;font:700 20px var(--serif);padding:12px 20px;text-align:center;z-index:4;animation:show .25s ease-out}
+@keyframes show{from{opacity:0;scale:.9}}
+@media(max-width:760px){
+ .wrap{width:97%;padding-top:6px}.game{padding-bottom:136px}.panel{padding:14px}.split{grid-template-columns:1fr;gap:10px}
+ .hud{padding:10px;display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px}
+ .avatar{width:54px}.profile h3{font-size:15px;max-width:9em}.profile b{font-size:12px}.profile{gap:9px}.money span{min-width:100px;font-size:12px;padding:2px 8px;gap:6px}
+ .bars{grid-column:1/-1;grid-row:2;display:grid;width:100%;grid-template-columns:1fr 1fr}.EXP{grid-column:1/-1}
+ .bar{font-size:11px;height:16px;line-height:14px}
+ .stagebar{padding:10px 7px;gap:2px}.stagebar button{font-size:11px;padding:7px 4px;width:auto;gap:3px}.stagebar svg{display:none}
+ .stagebar h3{font-size:15px}.stagebar small{font-size:10px;letter-spacing:0}
+ .arena{height:clamp(205px,30svh,310px)}.player{left:12%;width:22vw}.targets{right:5%;gap:2vw}.unit:not(.player){width:15vw}.boss .unit:not(.player){width:28vw}.enemyName{font-size:10px;padding:1px 3px;white-space:normal;width:110%}
+ .mission{font-size:11px;top:7px}.fly{font-size:21px}.fly.loot,.fly.drop{font-size:14px;left:30%}.fly.skill{font-size:15px}
+ .skillstrip{padding:9px 3px;margin-bottom:8px}.skillstrip b,.skillstrip small{font-size:10px}.metrics strong{font-size:16px}.reports .panel{padding:10px 14px}
+ .reports h3{font-size:16px}.reports .metrics{grid-template-columns:repeat(4,1fr)}.metrics small{font-size:10px}.metrics strong{font-size:14px}
+ nav{display:grid;grid-template-columns:repeat(4,1fr)}.game nav button{width:100%;font-size:10px;padding:6px 0;gap:0}nav svg{width:22px;height:22px}
+ .stat{gap:5px}.stat span{font-size:12px}
+ dialog .ribbon{font-size:16px;margin:8px 25px 18px}.ribbon i{max-width:12vw}
+}
