@@ -1,9 +1,10 @@
-import { art } from './art'
+import { DropHistory } from './DropHistory'
+import { speciesArt, art } from './art'
 import { eggWeights } from '../data/monsters'
 import { gearOdds } from '../data/gear'
 import { bases, prefix, config } from '../data/world'
 import { useState } from 'react'
-import { Map, Lock, Check, Crown, Timer, ScrollText, ChartNoAxesCombined } from 'lucide-react'
+import { Map, Lock, Check, Crown, Timer, ChartNoAxesCombined } from 'lucide-react'
 import { useGame, clock, Modal, num, Picture } from './common'
 import { areas, stages, names, colors, ranks, eggRanks } from '../data/world'
 import { skills } from '../data/skills'
@@ -46,7 +47,7 @@ export function StagePicker({ close }: { close: () => void }) {
       <div className="row center">
         {s.ids.map((id) => (
           <div key={id} className="mini">
-            <Picture id={id + 3} />
+            <Picture id={speciesArt(id)} />
             {names[id]}
           </div>
         ))}
@@ -55,6 +56,11 @@ export function StagePicker({ close }: { close: () => void }) {
         討伐目標　{Math.min(g.clears[idx], s.need)} / {s.need} 体　 ·　{num(s.xp * (1 + p.b.xp / 100))}{' '}
         EXP　 ·　{num(s.gold * (1 + p.b.gold / 100))} G / 体
       </p>
+      {!!s.pressure && (
+        <small>
+          この章の敵は盾を貫通し、防御後のダメージの {15 + 4 * s.pressure}% が盾をすり抜けます。
+        </small>
+      )}
       <h4>ドロップ一覧</h4>
       <p>
         {s.special} などの装備　{(s.itemChance * (1 + p.b.drop / 100)).toFixed(2)}%
@@ -176,7 +182,7 @@ export function Battle() {
             const pet = g.pets.find((p) => p.id === id)!
             return (
               <div className="lunge" key={fx('ally', id)?.id ?? -id}>
-                <Picture id={pet.species + 3} />
+                <Picture id={speciesArt(pet.species)} />
               </div>
             )
           })}
@@ -204,7 +210,7 @@ export function Battle() {
                     </div>
                   </div>
                   <div className="lunge" key={fx('enemy', i)?.id}>
-                    <Picture id={enemyId(g, i) + 3} />
+                    <Picture id={speciesArt(enemyId(g, i))} />
                   </div>
                 </>
               )}
@@ -246,6 +252,7 @@ export function Battle() {
         ))}
       </div>
       <div className="split reports">
+        <DropHistory />
         <section className="panel">
           <h3>
             <ChartNoAxesCombined />
@@ -259,21 +266,6 @@ export function Battle() {
               <div key={l}>
                 <small>{l}</small>
                 <strong>{v}</strong>
-              </div>
-            ))}
-          </div>
-        </section>
-        <section className="panel">
-          <h3>
-            <ScrollText />
-            獲得履歴
-          </h3>
-          <div className="history">
-            {!g.log.length && <small>狩りを開始しました</small>}
-            {g.log.map((a, i) => (
-              <div key={i} style={{ color: colors[a.rank] }}>
-                <small>{clock(a.at)}</small>
-                {a.text}
               </div>
             ))}
           </div>

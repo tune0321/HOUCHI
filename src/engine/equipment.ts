@@ -28,15 +28,23 @@ export function makeGear(
 export function storeGear(g: Game, x: Gear) {
   const r = x.rank,
     label = ranks[r] + '　' + gearName(x)
-  if (r <= g.salvage || g.items.length >= config.bag) {
-    g.dust += stones(x)
-    log(g, (r <= g.salvage ? '自動分解 ' : '満杯・分解 ') + label, r)
-  } else {
-    g.items.push(x)
-    log(g, label, r)
-  }
+  const status = r <= g.salvage ? '自動分解' : g.items.length >= config.bag ? '満杯・分解' : '獲得'
+  const dust = status === '獲得' ? 0 : stones(x)
+  if (dust) g.dust += dust
+  else g.items.push(x)
+  g.drops.unshift({
+    id: x.id,
+    slot: x.slot,
+    stage: x.stage,
+    rank: r,
+    at: g.time,
+    name: gearName(x),
+    status,
+    dust,
+  })
+  if (g.drops.length > 60) g.drops.pop()
+  log(g, status + ' ' + label, r)
   if (r >= 3) event(g, 'rare', label, r)
-  event(g, 'drop', '◆ ' + gearName(x))
 }
 export function upgrade(g: Game, x: Gear) {
   const c = cost(x)

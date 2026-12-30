@@ -7,6 +7,7 @@ export function load() {
   if (data.version !== 1 || !data.wave || !data.clears || !data.items || !data.pets)
     throw Error('未対応のセーブデータです')
   data.samples ??= []
+  data.drops ??= []
   data.events = []
   return data
 }

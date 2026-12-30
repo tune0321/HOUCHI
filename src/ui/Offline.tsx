@@ -16,7 +16,8 @@ export function Offline({ report: r, close }: { report: Report; close: () => voi
         <h3>
           {s.code}　{areas[s.area]}
         </h3>
-        離席時間 {clock(r.elapsed)}　報酬対象 {clock(r.seconds)}
+        {r.multiplier > 1 && <b>×{r.multiplier}　</b>}離席時間 {clock(r.elapsed)}　報酬対象{' '}
+        {clock(r.seconds)}
       </div>
       <div className="metrics">
         <div>

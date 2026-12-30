@@ -2,7 +2,14 @@ import { lazy, Suspense } from 'react'
 import { useGame } from './common'
 import { Title } from './Start'
 const Dev = import.meta.env.DEV ? lazy(() => import('./Dev').then((m) => ({ default: m.Dev }))) : null
-export function Settings(props: { speed: number; setSpeed: (n: number) => void; reset: () => void }) {
+export function Settings(props: {
+  temporary: boolean
+  fast: boolean
+  setFast: (on: boolean) => void
+  speed: number
+  setSpeed: (n: number) => void
+  reset: () => void
+}) {
   const { g, update, toast } = useGame()
   return (
     <div className="split">
@@ -33,15 +40,21 @@ export function Settings(props: { speed: number; setSpeed: (n: number) => void; 
           </button>
         </div>
         <h4>セーブデータ</h4>
-        <p>このブラウザに自動保存します。サイトデータを削除すると記録も失われます。</p>
-        <button
-          onClick={() => {
-            update()
-            toast('保存処理を実行しました')
-          }}
-        >
-          今すぐ保存
-        </button>
+        {props.temporary ? (
+          <p>お試しプレイ中です。画面を閉じるか再読み込みすると、今回の進行状況は消えます。</p>
+        ) : (
+          <>
+            <p>このブラウザに自動保存します。サイトデータを削除すると記録も失われます。</p>
+            <button
+              onClick={() => {
+                update()
+                toast('保存処理を実行しました')
+              }}
+            >
+              今すぐ保存
+            </button>
+          </>
+        )}
         <p>
           <small>Eternal Tamer　セーブ形式 v{g.version}</small>
         </p>
@@ -61,7 +74,7 @@ export function Settings(props: { speed: number; setSpeed: (n: number) => void; 
           卵を孵化させ、仲間を最大3体編成できます。配合には編成・ロックされていない2体が必要です。最初はスライムとウルフの組み合わせがおすすめです。
         </p>
       </section>
-      {Dev && (
+      {Dev && !props.temporary && (
         <Suspense fallback={null}>
           <Dev {...props} />
         </Suspense>

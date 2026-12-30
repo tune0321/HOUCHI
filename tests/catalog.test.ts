@@ -6,7 +6,7 @@ import { simulate } from '../src/engine/combat'
 import { grantPet, toggleParty } from '../src/engine/pets'
 it('50 distinct stages can yield all 30 non-exclusive species', () => {
   expect(new Set(stages.map((x) => x.title)).size).toBe(50)
-  expect(new Set(stages.flatMap((s) => speciesPool(s.i).map((m) => m.id))).size).toBe(names.length - 6)
+  expect(new Set(stages.flatMap((s) => speciesPool(s.i).map((m) => m.id))).size).toBe(names.length - 10)
   for (const s of stages) {
     expect(speciesPool(s.i).reduce((a, x) => a + x.rate, 0)).toBe(100)
     expect(eggWeights(s.i).reduce((a, b) => a + b, 0)).toBeCloseTo(100)

@@ -35,3 +35,12 @@ it('no offline rewards for enemies which cannot be killed', () => {
   const r = resume(g, g.last + 3600000)!
   expect([r.gold, r.xp, r.kills, r.items.length, r.eggs.length]).toEqual([0, 0, 0, 0, 0])
 })
+it('accelerates credited time only, retaining a real cursor and 12-hour ceiling', () => {
+  const g = create('梓', 0)
+  const now = g.last + 60000
+  const report = resume(g, now, 10)!
+  expect([report.elapsed, report.seconds, g.time, g.last]).toEqual([60, 600, 600, now])
+  expect(resume(g, now, 10)).toBeUndefined()
+  expect(resume(g, now + 5000)?.seconds).toBe(5)
+  expect(resume(g, now + 8640000, 10)?.seconds).toBe(43200)
+})

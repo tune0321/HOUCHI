@@ -15,7 +15,7 @@ it('eggs arrive early, hatch in batches, and consume once', () => {
     true,
   )
   expect(hatch(g, '46-4', 1)).toHaveLength(0)
-  expect(traits).toHaveLength(36)
+  expect(traits).toHaveLength(40)
   for (const row of hatchRates) expect(row.reduce((a, b) => a + b, 0)).toBeCloseTo(100)
 })
 it('party is capped and actually benefits player', () => {

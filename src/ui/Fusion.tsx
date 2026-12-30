@@ -1,6 +1,7 @@
+import { speciesArt } from './art'
 import { useState } from 'react'
 import { names, colors } from '../data/world'
-import { recipes, mutationChance } from '../data/recipes'
+import { recipes, mutationChance, specialChance } from '../data/recipes'
 import { traits, roles, effects } from '../data/monsters'
 import { eligible, fuse, preview } from '../engine/fusion'
 import { useGame, Picture, Modal } from './common'
@@ -15,6 +16,7 @@ export function Fusion() {
   const pool = g.pets.filter((p) => eligible(g, p)),
     [a, b] = ids.map((id) => pool.find((p) => p.id === id))
   const odds = a && b ? preview(a, b) : null
+  const owned = new Set(g.pets.map((p) => p.species))
   return (
     <>
       <div className="split fusion">
@@ -52,13 +54,25 @@ export function Fusion() {
               </div>
             ))}
           </div>
-          <h4>{odds?.special ? '特殊配合' : '誕生候補'}</h4>
+          <h4>誕生候補 {odds?.special && <b>✦ 配合限定 {specialChance}%</b>}</h4>
           {odds ? (
-            <div className="row center">
+            <div className="candidates">
               {odds.candidates.map((c) => (
                 <div key={c.id} className="mini">
-                  <Picture id={c.id + 3} size={72} />
-                  {names[c.id]}
+                  {owned.has(c.id) ? (
+                    <>
+                      <Picture id={speciesArt(c.id)} size={64} />
+                      {names[c.id]}
+                    </>
+                  ) : (
+                    <>
+                      <span className="mystery" aria-hidden="true">
+                        ?
+                      </span>
+                      シークレット
+                    </>
+                  )}
+                  {odds.special === c.id && <div className="exclusive">配合限定</div>}
                   <div>
                     <b>{+c.rate.toFixed(1)}%</b>
                   </div>
@@ -69,8 +83,9 @@ export function Fusion() {
             <small>2体を選ぶと候補と確率が表示されます。</small>
           )}
           <p>
-            親のレベルと個体値の一部を受け継ぎ、どちらかの固有スキルを半分の効果で継承します。突然変異の確率は{' '}
-            {mutationChance}% です。
+            未所持の候補はシークレットです。親のレベルと個体値の一部を受け継ぎ、どちらかの固有スキルを半分の効果で継承します。突然変異の確率は{' '}
+            {mutationChance}%
+            です。卵が水色に入るとレア度が1段階、金色なら2段階上がります（上限は超越）。
           </p>
           <button className="gold wide" disabled={!odds} onClick={() => ask(true)}>
             配合へ進む
@@ -105,7 +120,13 @@ export function Fusion() {
       )}
       {result && (
         <Results
-          title={result.pet.species === 35 ? '突然変異！' : '配合成功'}
+          title={
+            result.pet.species === 35
+              ? '突然変異！'
+              : result.pet.species >= 30
+                ? '限定種誕生！'
+                : '配合成功'
+          }
           results={[result]}
           close={() => show(undefined)}
         />
@@ -130,7 +151,7 @@ export function Book() {
             disabled={!g.seen.includes(i)}
             onClick={() => open(i)}
           >
-            <Picture id={i + 3} />
+            <Picture id={speciesArt(i)} />
             {g.seen.includes(i) ? n : '？？？'}
           </button>
         ))}
@@ -142,8 +163,8 @@ export function Book() {
         const known = g.recipes.includes(c)
         return (
           <div key={c} className={'row stat ' + (known ? '' : 'silhouette')}>
-            <Picture id={a + 3} size={42} /> × <Picture id={b + 3} size={42} /> →{' '}
-            <Picture id={c + 3} size={50} />
+            <Picture id={speciesArt(a)} size={42} /> × <Picture id={speciesArt(b)} size={42} /> →{' '}
+            <Picture id={speciesArt(c)} size={50} />
             <span>{known ? names[a] + ' × ' + names[b] + ' → ' + names[c] : '未発見'}</span>
           </div>
         )
@@ -151,7 +172,7 @@ export function Book() {
       {id >= 0 && (
         <Modal title={names[id]} close={() => open(-1)}>
           <div className="altar">
-            <Picture id={id + 3} size={170} />
+            <Picture id={speciesArt(id)} size={170} />
             <h3>{roles[traits[id][1]]}</h3>
             <p>
               {traits[id][0]}　{effects[traits[id][2]]} {traits[id][3]}%

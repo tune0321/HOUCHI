@@ -9,7 +9,7 @@ it.each([...recipes])('discovers special %s × %s', (x, y, z) => {
     b = grantPet(g, y, 2).pet
   a.iv = b.iv = 100
   a.lv = b.lv = 10
-  expect(preview(b, a).candidates[0]).toEqual({ id: z, rate: 98 })
+  expect(preview(b, a).candidates[0]).toEqual({ id: z, rate: 20 })
   const result = fuse(g, a, b, 0)!.pet
   expect(g.pets).toEqual([result])
   expect(result.species).toBe(z)
@@ -31,4 +31,15 @@ it('rejects locked, deployed or duplicate parents, allows mutation', () => {
   expect(fuse(g, a, b)).toBeUndefined()
   g.party = []
   expect(fuse(g, a, b, 0.995)?.pet.species).toBe(35)
+})
+it('limits special offspring to their recipe and the displayed window', () => {
+  const g = create('風', 0)
+  const a = grantPet(g, 4, 2).pet,
+    b = grantPet(g, 0, 1).pet
+  expect(preview(a, b).candidates.reduce((sum, c) => sum + c.rate, 0)).toBeCloseTo(100)
+  expect(fuse(g, a, b, 0.21)?.pet.species).not.toBe(36)
+  expect(g.recipes).toHaveLength(0)
+  const parents = [grantPet(g, 36, 2).pet, grantPet(g, 35, 2).pet]
+  const pool = preview(parents[0], parents[1]).candidates
+  expect(pool.filter((x) => x.id >= 30)).toEqual([{ id: 35, rate: 2 }])
 })

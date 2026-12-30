@@ -21,6 +21,12 @@ export type Gear = {
   plus: number
   locked: boolean
 }
+export type Drop = Pick<Gear, 'id' | 'slot' | 'rank' | 'stage'> & {
+  at: number
+  name: string
+  status: '獲得' | '自動分解' | '満杯・分解'
+  dust: number
+}
 export type Pet = {
   id: number
   species: number
@@ -39,7 +45,7 @@ export function wave(stage: number, seq = 0) {
   return {
     hp: Array(s.boss ? 1 : 2 + Number(s.part === 3)).fill(s.hp) as number[],
     seq,
-    attack: 1.6,
+    attack: s.pressure === 0 ? 1.6 : s.pressure < 4 ? 1.5 : 1.25,
     wait: 0,
     freeze: 0,
   }
@@ -80,6 +86,7 @@ export function create(name: string, job: number) {
     last: Date.now(),
     uid: 0,
     items: [] as Gear[],
+    drops: [] as Drop[],
     equipped: Array(8).fill(0) as number[],
     salvage: -1,
     pets: [] as Pet[],

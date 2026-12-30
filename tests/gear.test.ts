@@ -36,3 +36,15 @@ it('respects locks and salvage thresholds', () => {
   dispose(g, x, true)
   expect(g.gold).toBeGreaterThan(0)
 })
+it('keeps a bounded record for acquired, automatically dismantled and overflow gear', () => {
+  const g = create('夜', 0)
+  const gear = makeGear(g, stages[0], 4, 3)
+  storeGear(g, gear)
+  expect(g.drops[0]).toMatchObject({ id: gear.id, status: '獲得', slot: 3, rank: 4, dust: 0 })
+  g.salvage = 1
+  storeGear(g, makeGear(g, stages[0], 0))
+  expect(g.drops[0]).toMatchObject({ status: '自動分解', dust: 1 })
+  for (let n = 0; n < 245; n++) storeGear(g, makeGear(g, stages[0], 2))
+  expect(g.drops[0]).toMatchObject({ status: '満杯・分解', dust: 5 })
+  expect(g.drops).toHaveLength(60)
+})

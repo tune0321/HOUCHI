@@ -1,5 +1,5 @@
 import { art } from './art'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Check, Dices, Feather, ChevronRight } from 'lucide-react'
 import { jobs } from '../data/world'
 import './start.css'
@@ -54,10 +54,24 @@ export function Title({ children }: { children: React.ReactNode }) {
     </h2>
   )
 }
-export function Start({ start }: { start: (name: string, job: number) => void }) {
+export function Start({
+  start,
+  temporary,
+}: {
+  start: (name: string, job: number) => void
+  temporary: boolean
+}) {
   const [job, setJob] = useState(0),
     [name, setName] = useState('')
   const [error, setError] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  function begin() {
+    if (name.trim()) start(name.trim(), job)
+    else {
+      setError(true)
+      input.current?.focus()
+    }
+  }
   const pool = [
     'アステル',
     'リュカ',
@@ -129,19 +143,14 @@ export function Start({ start }: { start: (name: string, job: number) => void })
           </button>
         ))}
       </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (name.trim()) start(name.trim(), job)
-          else {
-            setError(true)
-            e.currentTarget.querySelector('input')?.focus()
-          }
-        }}
-      >
+      <div className="entry">
         <div className="nameBox">
           <Feather size={21} />
           <input
+            ref={input}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) begin()
+            }}
             aria-label="プレイヤー名"
             placeholder={error ? '名前を入力してください' : 'プレイヤー名を入力'}
             maxLength={12}
@@ -167,11 +176,16 @@ export function Start({ start }: { start: (name: string, job: number) => void })
             <Dices size={24} />
           </button>
         </div>
-        <button className="begin">
+        <button type="button" className="begin" onClick={begin}>
           <span>冒険を始める</span>
           <ChevronRight />
         </button>
-      </form>
+        {temporary && (
+          <p className="guest-note" role="status">
+            お試しプレイ · 進行状況は保存されません
+          </p>
+        )}
+      </div>
     </main>
   )
 }

@@ -264,7 +264,7 @@ button.choice {
   margin-top: 0.25em;
   font-weight: 600;
 }
-.start form {
+.start .entry {
   width: clamp(318px, calc(28.4 * var(--scale)), 478px);
   display: grid;
   gap: clamp(14px, 2.3svh, 32px);
@@ -455,7 +455,7 @@ button.choice {
     right: 9%;
     top: 5%;
   }
-  .start form {
+  .start .entry {
     width: min(83vw, 380px);
   }
 }

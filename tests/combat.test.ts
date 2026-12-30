@@ -1,4 +1,4 @@
-import { it, expect } from 'vitest'
+import { it, expect, vi } from 'vitest'
 import { create, visit } from '../src/engine/state'
 import { simulate } from '../src/engine/combat'
 import { stages } from '../src/data/world'
@@ -34,4 +34,33 @@ it('defeat resets the encounter, with no free rewards', () => {
   expect(g.kills).toBe(0)
   expect(g.gold).toBe(0)
   expect(g.log.length).toBeGreaterThan(1)
+})
+it('retains early defense and lets some damage through shields starting in chapter 3', () => {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.95)
+  try {
+    function damage(stage: number, shield: number) {
+      const g = create('雪', 0)
+      g.unlocked = 49
+      visit(g, stage)
+      g.attack = 12
+      g.alloc.def = 800
+      g.alloc.hp = 1000
+      g.hp = 18325
+      g.shield = shield
+      g.wave.attack = 0.25
+      simulate(g, 0.25)
+      return 18325 - g.hp
+    }
+    expect(damage(9, 500)).toBe(0)
+    for (let stage = 10; stage < 50; stage++) {
+      const shielded = damage(stage, 500)
+      expect(shielded).toBeGreaterThan(0)
+      expect(shielded).toBeLessThan(damage(stage, 0))
+    }
+    expect(damage(30, 500)).toBeGreaterThan(damage(10, 500))
+    expect(stages[9].hp).toBe(Math.round(54 * 1.142 ** 9 * 4))
+    expect(stages[30].hp).toBeGreaterThan(Math.round(54 * 1.142 ** 30))
+  } finally {
+    random.mockRestore()
+  }
 })

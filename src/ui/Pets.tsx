@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { speciesArt } from './art'
+import { EggBoard } from './EggBoard'
+import { useState, useCallback } from 'react'
 import { Heart, Lock, Unlock } from 'lucide-react'
 import { eggRanks, colors, config, areas, names, ranks, stages } from '../data/world'
 import { roles, traits, effects, hatchRates, speciesPool } from '../data/monsters'
@@ -11,7 +13,8 @@ import {
   powerOf,
   toggleParty,
   release,
-  type grantPet,
+  type Birth,
+  hatchAll,
 } from '../engine/pets'
 import { Title } from './Start'
 import { Picture, Modal, useGame, num } from './common'
@@ -30,7 +33,7 @@ export function PetTile({
       style={{ color: colors[p.rank] }}
       onClick={select}
     >
-      <Picture id={p.species + 3} />
+      <Picture id={speciesArt(p.species)} />
       <span>
         {p.fav ? '♥ ' : ''}
         {names[p.species]}
@@ -45,7 +48,7 @@ export function PetTile({
 export function PetInfo({ p }: { p: Pet }) {
   return (
     <div className={'detail r' + p.rank} style={{ color: colors[p.rank] }}>
-      <Picture id={p.species + 3} size={100} />
+      <Picture id={speciesArt(p.species)} size={100} />
       <strong>
         {names[p.species]}　Lv.{p.lv}
       </strong>
@@ -185,35 +188,44 @@ export function Pets() {
     </>
   )
 }
-type Result = ReturnType<typeof grantPet>
+
 export function Results({
   results,
   close,
   title,
 }: {
-  results: Result[]
+  results: Birth[]
   close: () => void
   title: string
 }) {
   const { g } = useGame(),
     [show, set] = useState(g.skip)
-  const rare = results.some((r) => r.pet.rank >= 3)
+  const finish = useCallback(() => set(true), [])
+  const promoted = results.filter((r) => r.board.bonus).length
   return (
-    <Modal title={title} close={close}>
+    <Modal title={show ? title : '星降りの祭壇'} close={show ? close : finish}>
       {!show ? (
-        <div className={'reveal ' + (rare ? 'brilliant' : '')}>
-          <div className="shake" onAnimationEnd={() => set(true)}>
-            <Picture id={39} size={160} />
-          </div>
-          <button onClick={() => set(true)}>演出スキップ</button>
-        </div>
+        <EggBoard results={results} finish={finish} />
       ) : (
         <>
-          <div className={results.length > 1 ? 'tiles' : 'single'}>
-            {results.map(({ pet: p, fresh }) => (
-              <div className={'detail r' + p.rank} key={p.id} style={{ color: colors[p.rank] }}>
+          <p className="birth-title" role="status">
+            {results.length}体誕生　{promoted > 0 ? '✦ ' + promoted + '体昇格！' : ''}
+          </p>
+          <div className={results.length > 1 ? 'tiles born' : 'single born'}>
+            {results.map(({ pet: p, fresh, board }) => (
+              <div
+                className={'detail r' + p.rank + (board.bonus ? ' promoted' : '')}
+                key={p.id}
+                style={{ color: colors[p.rank] }}
+              >
+                {!!board.bonus && (
+                  <b className="promotion">
+                    {ranks[board.baseRank]} → {ranks[p.rank]}
+                    <br />✦ {board.bonus}段階昇格
+                  </b>
+                )}
                 {fresh && <b>NEW</b>}
-                <Picture size={results.length > 1 ? 78 : 142} id={p.species + 3} />
+                <Picture size={results.length > 1 ? 78 : 142} id={speciesArt(p.species)} />
                 {ranks[p.rank]}
                 <div>{names[p.species]}</div>
                 <small>個体値 {p.iv}</small>
@@ -232,7 +244,7 @@ export function Results({
 export function Eggs() {
   const { g, update, go } = useGame()
   const [id, set] = useState(''),
-    [result, show] = useState<Result[]>([])
+    [result, show] = useState<Birth[]>([])
   const keys = Object.keys(g.eggs)
   const key = g.eggs[id] ? id : keys[0]
   const [i, grade] = (key || '0-0').split('-').map(Number)
@@ -240,8 +252,9 @@ export function Eggs() {
     r = eggRanks[grade],
     count = g.eggs[key] || 0,
     space = Math.max(0, config.stable - g.pets.length)
-  function open(n: number) {
-    const res = hatch(g, key, n)
+  const total = Object.values(g.eggs).reduce((a, b) => a + b, 0)
+  function open(n: number | 'all') {
+    const res = n === 'all' ? hatchAll(g) : hatch(g, key, n)
     if (res.length) show(res)
     update()
   }
@@ -250,6 +263,19 @@ export function Eggs() {
       <div className="split">
         <section className="panel">
           <Title>所持している卵</Title>
+          {!!total && (
+            <>
+              <button className="gold wide" disabled={!space} onClick={() => open('all')}>
+                すべての卵を一括孵化（{Math.min(space, total)}個）
+              </button>
+              <p>
+                <small>
+                  全ステージ・全種類　計{total}個 ／ 空き{space}枠
+                  {total > space && <>。高レアの卵から孵化し、残り{total - space}個は保管します。</>}
+                </small>
+              </p>
+            </>
+          )}
           {!key && (
             <>
               <p>卵は戦闘で手に入ります。最初の3体を討伐すると、必ず1個入手できます。</p>
@@ -316,11 +342,14 @@ export function Eggs() {
                 />
                 演出をスキップ
               </label>
-              <h4>排出確率</h4>
+              <h4>排出確率（昇格前）</h4>
+              <small>
+                釘に当たって入る場所で追加昇格。＋1は18.75%、＋2は3.125%です。最高は超越です。
+              </small>
               <div className="tiles four">
                 {speciesPool(i).map((m) => (
                   <div className="mini" key={m.id}>
-                    <Picture id={m.id + 3} size={46} />
+                    <Picture id={speciesArt(m.id)} size={46} />
                     {names[m.id]}
                     <div>{m.rate}%</div>
                   </div>

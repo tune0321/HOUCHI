@@ -3,10 +3,10 @@ import { simulate } from './combat'
 import { type Game, log } from './state'
 
 // Advance the saved snapshot and its time cursor together. The report is read-only.
-export function resume(g: Game, now = Date.now()) {
+export function resume(g: Game, now = Date.now(), multiplier: 1 | 10 = 1) {
   const elapsed = Math.floor((now - g.last) / 250) * 0.25
   if (elapsed <= 0) return
-  const seconds = Math.min(config.offline, elapsed)
+  const seconds = Math.min(config.offline, elapsed * multiplier)
   const { kills, totalXp, totalGold, dust, stage, uid, lv } = g
   const previous = { ...g.eggs }
   simulate(g, seconds, true)
@@ -19,6 +19,7 @@ export function resume(g: Game, now = Date.now()) {
   const report = {
     elapsed,
     seconds,
+    multiplier,
     stage,
     kills: g.kills - kills,
     xp: g.totalXp - totalXp,

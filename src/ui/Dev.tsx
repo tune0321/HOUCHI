@@ -6,10 +6,14 @@ import { stats } from '../engine/stats'
 import { key } from '../engine/save'
 import { useGame } from './common'
 export function Dev({
+  fast,
+  setFast,
   speed,
   setSpeed,
   reset,
 }: {
+  fast: boolean
+  setFast: (on: boolean) => void
   speed: number
   setSpeed: (n: number) => void
   reset: () => void
@@ -38,8 +42,18 @@ export function Dev({
     <section className="panel">
       <h3>開発用ツール</h3>
       <div className="row controls">
+        <button aria-pressed={fast} onClick={() => setFast(!fast)}>
+          放置10倍速 {fast ? 'ON' : 'OFF'}
+        </button>
+        <small>戦闘中と離席中の両方に適用。再起動後も有効で、報酬は換算後12時間が上限です。</small>
+      </div>
+      <div className="row controls">
         戦闘速度{' '}
-        {select('戦闘速度', ['1倍', '10倍', '100倍'], Math.log10(speed), (n) => setSpeed(10 ** n))}
+        {fast ? (
+          <b>10倍固定</b>
+        ) : (
+          select('戦闘速度', ['1倍', '10倍', '100倍'], Math.log10(speed), (n) => setSpeed(10 ** n))
+        )}
         <button
           onClick={() => {
             g.unlocked = 49

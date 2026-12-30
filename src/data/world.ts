@@ -76,6 +76,10 @@ export const names = [
   '鋼鉄龍',
   '混沌の神獣',
   '変異竜',
+  '桜花うさぎ',
+  '紫晶の黒豹',
+  '金焔九尾',
+  '珊瑚の海竜',
 ]
 export const areas = [
   '始まりの草原',
@@ -136,6 +140,9 @@ export const stages = Array.from({ length: 50 }, (_, i) => {
   const ids = [[0, 1], [1, 2], [0, 2], [2, 3], [3]][part].map((x) => pools[area][x])
   const slot = (area * 3 + part) % 8
   const mult = boss ? 4 : 1
+  const pressure = Math.max(0, area - 1)
+  const healthScale = pressure ? 1.06 + 0.035 * pressure : 1
+  const attackScale = pressure ? 1.05 + 0.04 * pressure : 1
   return {
     i,
     area,
@@ -145,9 +152,10 @@ export const stages = Array.from({ length: 50 }, (_, i) => {
     code: area + 1 + '-' + (part + 1),
     title: titles[area][part],
     need: config.needed(i),
-    hp: Math.round(54 * 1.142 ** i * mult),
-    atk: Math.ceil(10 * 1.095 ** i * (boss ? 1.35 : 1)),
-    power: Math.round(240 * 1.091 ** i * (boss ? 1.4 : 1)),
+    pressure,
+    hp: Math.round(54 * 1.142 ** i * mult * healthScale),
+    atk: Math.ceil(10 * 1.095 ** i * (boss ? 1.35 : 1) * attackScale),
+    power: Math.round((240 * 1.091 ** i * (boss ? 1.4 : 1) * (healthScale + attackScale)) / 2),
     xp: Math.round(14 * 1.119 ** i * mult),
     gold: Math.round(21 * 1.103 ** i * mult),
     itemChance: boss ? 38 : 12 + part,

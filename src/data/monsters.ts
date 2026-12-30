@@ -54,6 +54,10 @@ export const traits: Trait[] = [
   ['鉄の鱗', 1, 'guard', 22],
   ['混沌の再生', 2, 'revive', 34],
   ['変異の力', 3, 'atk', 15],
+  ['桜吹雪', 2, 'heal', 8],
+  ['紫電の牙', 3, 'crit', 10],
+  ['狐火の舞', 0, 'blast', 175],
+  ['潮の贈り物', 5, 'egg', 22],
 ]
 // Rows are egg grades, columns are the seven companion ranks.
 export const hatchRates = [

@@ -1,0 +1,159 @@
+.board {
+  text-align: center;
+}
+.board-surface {
+  margin: auto;
+  width: min(100%, 415px, 51svh);
+  border: 1px solid #dbb878;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 65%, #177c8d66, transparent 60%),
+    radial-gradient(ellipse at 50% 10%, #795ac466, transparent 58%),
+    linear-gradient(#060921, #142645 70%, #0a1121);
+  box-shadow:
+    inset 0 0 35px #0009,
+    0 0 15px #50b6fb22;
+}
+.board-surface svg {
+  display: block;
+  width: 100%;
+}
+.parent {
+  animation: converge ease-in forwards;
+}
+.parent.west {
+  --distance: -115px;
+}
+.parent.east {
+  --distance: 115px;
+}
+@keyframes converge {
+  0%,
+  33% {
+    transform: translateX(var(--distance));
+  }
+  85% {
+    opacity: 1;
+    filter: brightness(2);
+  }
+  100% {
+    transform: translateX(0) scale(0.35);
+    opacity: 0;
+  }
+}
+.board small {
+  display: block;
+}
+.game .board button {
+  display: flex;
+  margin: 10px auto 0;
+}
+.board-note {
+  color: var(--gold);
+  margin-top: 10px;
+  font-weight: 600;
+}
+.impact {
+  opacity: 0;
+  animation: impact 0.36s ease-out;
+}
+.impact.prize {
+  animation-duration: 0.68s;
+}
+.comet {
+  animation: burst 0.35s ease-out forwards;
+}
+.pocket-win {
+  opacity: 0;
+  animation: pocket-win 0.8s ease-out forwards;
+}
+@keyframes impact {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1) rotate(50deg);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    filter: brightness(4);
+    transform: scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes pocket-win {
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.22;
+  }
+}
+.birth-title {
+  text-align: center;
+  color: var(--gold);
+  font: 700 18px var(--serif);
+}
+.born .detail {
+  background: radial-gradient(
+    ellipse at center 42%,
+    color-mix(in srgb, currentColor 16%, transparent),
+    #070f21 80%
+  );
+  margin: 2px 0;
+  animation: awaken 0.48s ease-out;
+}
+.born .detail.promoted {
+  box-shadow: inset 0 0 15px #ffc55750;
+  border-color: #fcd997;
+}
+.born .promotion {
+  display: block;
+  background: linear-gradient(90deg, transparent, #93642d66, transparent);
+  margin-bottom: 6px;
+  color: #ffe6a5;
+}
+@keyframes awaken {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+    filter: brightness(3);
+  }
+}
+.candidates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.candidates .mini {
+  width: 85px;
+  background: #080f20a8;
+  border: 1px solid #756644;
+  border-radius: 6px;
+  padding: 6px 0;
+  text-align: center;
+}
+.mystery {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  font: 32px Georgia;
+  color: #f4e1b0;
+  text-shadow: 0 0 8px #fff9;
+  background: radial-gradient(circle, #856aa4, transparent 60%);
+}
+.exclusive {
+  color: #bbacff;
+  font-size: 11px;
+}

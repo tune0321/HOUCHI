@@ -1,3 +1,4 @@
+import { dropEgg } from './board'
 import { weighted } from '../data/gear'
 import { traits, eggWeights, hatchRates, speciesPool, type Effect } from '../data/monsters'
 import { config, eggRanks, names, ranks } from '../data/world'
@@ -31,14 +32,30 @@ export function grantPet(g: Game, species: number, rank: number) {
   g.pets.push(pet)
   return { pet, fresh }
 }
+export function born(g: Game, species: number, baseRank: number) {
+  const board = dropEgg(baseRank)
+  return { ...grantPet(g, species, board.rank), board }
+}
+export type Birth = ReturnType<typeof born> & { parents?: number[] }
+
+export function hatchAll(g: Game) {
+  const results: Birth[] = []
+  // When space is tight, use the highest grade first and preserve the rest.
+  const keys = Object.keys(g.eggs).sort((a, b) => +b.split('-')[1] - +a.split('-')[1])
+  for (const key of keys) {
+    if (g.pets.length >= config.stable) break
+    results.push(...hatch(g, key, g.eggs[key]))
+  }
+  return results
+}
 export function hatch(g: Game, key: string, count: number) {
   const [stage, grade] = key.split('-').map(Number)
-  const results: ReturnType<typeof grantPet>[] = []
+  const results: Birth[] = []
   if (!g.eggs[key]) return results
   const pool = speciesPool(stage)
   while (g.eggs[key] && results.length < count && g.pets.length < config.stable) {
     const id = pool[weighted(pool.map((m) => m.rate))].id
-    results.push(grantPet(g, id, weighted(hatchRates[grade])))
+    results.push(born(g, id, weighted(hatchRates[grade])))
     g.eggs[key]--
   }
   if (!g.eggs[key]) delete g.eggs[key]

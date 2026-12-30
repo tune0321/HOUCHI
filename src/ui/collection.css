@@ -152,39 +152,10 @@
   min-height: 110px;
   color: #a6b3cc;
 }
-.altar,
-.reveal {
+.altar {
   text-align: center;
   padding: 14px;
   background: radial-gradient(ellipse, #314d7c91, transparent 70%);
-}
-.shake {
-  margin: 25px auto;
-  animation: shake 1.25s ease-in forwards;
-}
-.brilliant {
-  background: radial-gradient(ellipse, #ffab3c, #c276fa6e 45%, transparent 70%);
-}
-@keyframes shake {
-  10%,
-  35%,
-  62% {
-    rotate: 10deg;
-  }
-  22%,
-  45%,
-  72% {
-    rotate: -10deg;
-  }
-  88% {
-    scale: 1.15;
-    filter: brightness(1.4);
-  }
-  100% {
-    scale: 1.6;
-    filter: brightness(5);
-    opacity: 0;
-  }
 }
 .single {
   animation: show 0.35s ease-out;

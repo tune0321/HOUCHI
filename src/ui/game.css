@@ -43,6 +43,13 @@ button:focus-visible {
   margin: auto;
   padding-top: 16px;
 }
+p.guest-note {
+  margin: 0 auto 8px;
+  text-align: center;
+  color: #ffe0a3;
+  font: 14px/1.5 sans-serif;
+  text-shadow: 0 1px 5px black;
+}
 h3,
 h4,
 p {
@@ -893,5 +900,88 @@ dialog select {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+.drop-notices {
+  position: fixed;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50%;
+  width: min(94%, 340px);
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.drop-banner {
+  background: linear-gradient(110deg, #142442fa, #071321f7 70%);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 7px 14px;
+  box-shadow:
+    0 6px 14px #050916ab,
+    inset 0 0 13px #bdb7ff22;
+  animation: collect 0.32s ease-out;
+}
+.drop-banner.precious {
+  box-shadow:
+    0 0 14px currentColor,
+    inset 0 0 18px #edc06955;
+}
+.drop-banner .icon {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.drop-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.35;
+}
+.drop-line small {
+  display: block;
+  color: #d1dcef;
+  font-size: 11px;
+}
+.drop-line .icon {
+  margin: 0;
+}
+.drop-banner strong {
+  font: 700 17px var(--serif);
+}
+.drop-banner small {
+  margin-top: 3px;
+  color: var(--gold);
+  font-size: 12px;
+}
+@keyframes collect {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+    filter: brightness(2.5);
+  }
+}
+.drop-history .history {
+  max-height: 120px;
+  overflow-anchor: none;
+}
+.history .drop-line {
+  padding: 3px 0;
+  border-bottom: 1px solid #94816138;
+}
+.game .drop-history button {
+  font: 13px sans-serif;
+  min-height: 28px;
+  padding: 4px 10px;
+}
+.drop-history button:first-of-type {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .drop-notices {
+    bottom: calc(106px + env(safe-area-inset-bottom));
+  }
+  .drop-history .history {
+    max-height: 89px;
   }
 }

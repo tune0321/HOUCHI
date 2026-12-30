@@ -125,14 +125,16 @@ export function simulate(g: Game, seconds: number, stay = false) {
           event(g, 'hurt', 'MISS')
           return
         }
-        const raw = Math.max(
-          Math.ceil(s.atk * 0.12),
-          Math.round(s.atk * (1 - Math.min(0.6, (p.aid.weak || 0) / 100))) - p.def,
-        )
-        const dmg = Math.max(0, raw - g.shield)
-        g.shield = Math.max(0, g.shield - raw)
+        // From chapter three, part of the mitigated hit penetrates barriers.
+        const attack = s.atk * (1 - Math.min(0.6, (p.aid.weak || 0) / 100))
+        const floor = s.pressure ? attack * (0.15 + 0.02 * s.pressure) : s.atk * 0.12
+        const raw = Math.max(Math.ceil(floor), Math.round(attack) - p.def)
+        const pierce = s.pressure ? Math.ceil(raw * (0.15 + 0.04 * s.pressure)) : 0
+        const blocked = Math.min(raw - pierce, g.shield)
+        const dmg = raw - blocked
+        g.shield -= blocked
         g.hp = Math.max(0, g.hp - dmg)
-        event(g, 'hurt', '−' + dmg)
+        event(g, 'hurt', dmg ? '−' + dmg : '防御')
         if (g.hp && g.reflect) hit(1.5 * p.atk)
       })
     }
