@@ -1,3 +1,4 @@
+import {grantEgg} from './pets'
 import {makeGear,storeGear} from './equipment'
 import {stages,config,type Stage} from '../data/world'
 import {skills} from '../data/skills'
@@ -9,6 +10,7 @@ function reward(g:Game,s:Stage,p:Stats){
  g.kills++;g.xp+=xp;g.gold+=gold;g.totalXp+=xp;g.totalGold+=gold
  event(g,'loot','+'+xp+' EXP　+'+gold+' G')
  if(g.kills===config.firstGear||Math.random()*100<s.itemChance*(1+p.b.drop/100))storeGear(g,makeGear(g,s))
+ if(config.firstEggs.includes(g.kills)||Math.random()*100<s.eggChance*(1+p.b.egg/100))grantEgg(g,g.stage)
  g.clears[g.stage]++
  if(g.clears[g.stage]===s.need){
   g.unlocked=Math.max(g.unlocked,Math.min(49,g.stage+1))
@@ -76,6 +78,17 @@ export function simulate(g:Game,seconds:number,stay=false){
    if(g.job===1&&i===0)hit(p.atk*k.multiplier)
    break
   }
+  g.petClock-=dt
+  if(g.petClock<=0){
+   g.petClock=3
+   g.hp=Math.min(p.hp,g.hp+Math.round(p.hp*(p.aid.heal||0)/100))
+   for(const a of p.allies){
+    if(!w.hp.some(Boolean))break
+    event(g,'ally','',a.pet.id)
+    hit(a.attack)
+    if(a.blast)hit(a.attack*a.blast/100,true)
+   }
+  }
   if(w.freeze>0)w.freeze-=dt
   else w.attack-=dt
   if(w.attack<=0){
@@ -84,11 +97,14 @@ export function simulate(g:Game,seconds:number,stay=false){
     if(v<=0||g.hp<=0||!w.hp[i])return
     event(g,'enemy','',i)
     if(Math.random()*100<p.dodge+(g.dodge?40:0)){event(g,'hurt','MISS');return}
-    const raw=Math.max(Math.ceil(s.atk*.12),s.atk-p.def)
+    const raw=Math.max(Math.ceil(s.atk*.12),Math.round(s.atk*(1-Math.min(.6,(p.aid.weak||0)/100)))-p.def)
     const dmg=Math.max(0,raw-g.shield)
     g.shield=Math.max(0,g.shield-raw);g.hp=Math.max(0,g.hp-dmg);event(g,'hurt','−'+dmg)
     if(g.hp&&g.reflect)hit(1.5*p.atk)
    })
+  }
+  if(!g.hp&&Math.random()*100<Math.min(80,p.aid.revive||0)){
+   g.hp=Math.ceil(p.hp*.6);event(g,'notice','お供の力で復活！')
   }
   if(!g.hp){
    g.dead=6;g.shield=0;log(g,'戦闘不能　6秒後に復活')

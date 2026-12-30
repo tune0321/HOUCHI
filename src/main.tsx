@@ -1,3 +1,5 @@
+import {Pets,Eggs} from './ui/Pets'
+import {PawPrint,Egg} from 'lucide-react'
 import {Equipment} from './ui/Equipment'
 import {Shield} from 'lucide-react'
 import {useEffect,useRef,useState} from 'react'
@@ -33,15 +35,15 @@ function Play({g}:{g:Game}){
  const p=stats(g)
  const notice=g.events.findLast(e=>e.type==='notice'&&g.time-e.at<2)?.value
  const rare=g.events.findLast(e=>e.type==='rare'&&g.time-e.at<3)
- const pages=[<Battle/>,<Character/>,<Equipment/>,<section className="panel"><Title>設定</Title><p>セーブ先　このブラウザ（自動保存）</p><button onClick={()=>{g.auto=!g.auto;update()}}>自動進行　{g.auto?'ON':'OFF'}</button></section>]
- const nav=[['戦闘',Swords],['キャラクター',UserRound],['装備',Shield],['設定',Settings]] as const
+ const pages=[<Battle/>,<Character/>,<Equipment/>,<Pets/>,<Eggs/>,<section className="panel"><Title>設定</Title><p>セーブ先　このブラウザ（自動保存）</p><button onClick={()=>{g.auto=!g.auto;update()}}>自動進行　{g.auto?'ON':'OFF'}</button></section>]
+ const nav=[['戦闘',Swords],['キャラクター',UserRound],['装備',Shield],['モンスター',PawPrint],['孵化',Egg],['設定',Settings]] as const
  return <Context.Provider value={{g,go,update,toast}}><main className="game"><div className="wrap">
  <header className="hud"><div className="profile"><div className="avatar" style={{backgroundImage:'url(/art/class'+g.job+'.webp)'}}/><div><small>Lv.{g.lv}　{jobs[g.job].name}</small><h3>{g.name}</h3><b>戦闘力　{num(p.power)}</b></div></div>
  <div className="bars"><Bar label="HP" val={g.hp} max={p.hp}/><Bar label="MP" val={g.mp} max={p.mp}/><Bar label="EXP" val={g.xp} max={config.xp(g.lv)}/></div>
  <div className="money"><span><Coins/>{num(g.gold)} G</span><span title="強化石"><Gem/>{num(g.dust)}</span></div></header>
  {failed&&<p role="alert">保存できません。ブラウザの空き容量と設定をご確認ください。</p>}
  {pages[tab]}</div>
- <nav>{nav.map(([label,Icon],i)=><button key={i} aria-pressed={tab===i} onClick={()=>{go(i);window.scrollTo(0,0)}}><Icon/>{label}{i===1&&g.points>0&&<i/>}</button>)}</nav>
+ <nav>{nav.map(([label,Icon],i)=><button key={i} aria-pressed={tab===i} onClick={()=>{go(i);window.scrollTo(0,0)}}><Icon/>{label}{(i===1&&g.points>0||i===4&&Object.keys(g.eggs).length>0)&&<i/>}</button>)}</nav>
  {rare&&<div key={rare.id} className="rare">✦　{rare.value}　✦</div>}{(message||notice)&&<div className="toast">{message||notice}</div>}
  </main></Context.Provider>
 }

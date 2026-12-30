@@ -1,3 +1,6 @@
+import {eggWeights} from '../data/monsters'
+import {gearOdds} from '../data/gear'
+import {bases,prefix,config} from '../data/world'
 import {useState} from 'react'
 import {Map,Lock,Check,Crown,Timer,ScrollText,ChartNoAxesCombined} from 'lucide-react'
 import {useGame,clock,Modal,num,Picture} from './common'
@@ -15,6 +18,10 @@ export function StagePicker({close}:{close:()=>void}){
  <h4>ドロップ一覧</h4>
  <p>{s.special} などの装備　{(s.itemChance*(1+p.b.drop/100)).toFixed(2)}%</p>
  <p>{ranks[eggRanks[s.egg]]}の卵 など　{(s.eggChance*(1+p.b.egg/100)).toFixed(2)}%</p>
+ <details><summary>内訳と確率を見る</summary><small>1体あたりの確率。装備と卵は独立に抽選します。</small>
+ {gearOdds.map((v,k)=><div key={k}>{prefix[s.area]}の{bases[(s.slot+k)%8]}　{(v/100*s.itemChance*(1+p.b.drop/100)).toFixed(3)}%</div>)}
+ <p>装備獲得時　{config.rarity.map((v,k)=>ranks[k]+v+'%').join(' ／ ')}</p>
+ {eggWeights(idx).map((v,k)=><div key={k}>{ranks[eggRanks[k]]}の卵　{(v/100*s.eggChance*(1+p.b.egg/100)).toFixed(4)}%</div>)}</details>
  <button className="gold wide" disabled={idx>g.unlocked} onClick={()=>{if(g.stage!==idx)visit(g,idx);update();close()}}>{idx>g.unlocked?'前ステージのクリアで解放':idx===g.stage?'ここで狩りを続ける':'移動する'}</button></Modal>
 }
 export function Battle(){
@@ -29,6 +36,7 @@ export function Battle(){
  <div className="arena">
  <div className="land" style={{backgroundImage:'url(/art/land'+s.area+'.webp)',backgroundPosition:(s.part*25)+'% center',filter:['','hue-rotate(20deg)','saturate(.8) hue-rotate(-22deg)','sepia(.35)','hue-rotate(-44deg) brightness(.76)'][s.part]}}/>
  <div className="mission">{g.clears[g.stage]>=s.need?'✓ クリア済み　周回中':'討伐　'+g.clears[g.stage]+' / '+s.need}</div>
+ <div className="allies">{g.party.map(id=>{const pet=g.pets.find(p=>p.id===id)!;return <div className="lunge" key={fx('ally',id)?.id??-id}><Picture id={pet.species+3}/></div>})}</div>
  <div className="player unit"><div className="lunge" key={fx('strike')?.id}><Picture id={g.job}/></div>{!!g.shield&&<i className="shield"/>}</div>
  <div className={'targets '+(s.boss?'boss':'')}>{w.hp.map((hp,i)=><div key={i} className="unit">
  {!!hp&&<><div className="enemyName">{names[enemyId(g,i)]}<div><i style={{width:hp/s.hp*100+'%'}}/></div></div>

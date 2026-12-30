@@ -14,3 +14,15 @@
 .rare{position:fixed;pointer-events:none;z-index:4;top:40%;left:50%;translate:-50%;width:min(100%,670px);background:linear-gradient(90deg,transparent,#431f77de 25% 75%,transparent);color:#fff2b3;text-shadow:0 0 10px #ffe176;text-align:center;font:700 23px var(--serif);padding:19px;animation:rare 3s forwards}
 @keyframes rare{0%{scale:1.8;opacity:0}15%{scale:1;filter:brightness(2)}85%{opacity:1}100%{opacity:0}}
 @media(max-width:760px){.tiles{gap:6px;grid-template-columns:repeat(3,1fr)}.tile .icon{max-width:90%}.controls{gap:6px}.game .controls button{padding:6px 9px;font-size:13px}.detail strong{font-size:15px}.detail{font-size:11px}}
+.allies{position:absolute;left:1%;width:18%;display:flex;align-items:end;bottom:14%}
+.allies img{scale:-1 1;width:100%;height:auto}.allies>div{width:41%;margin-right:-8%;animation-delay:.08s}
+.allies>div:nth-child(2){translate:0 -60%}
+.trio{max-width:460px;grid-template-columns:repeat(3,1fr);margin:auto}
+.empty{border:1px dashed #756644;display:grid;place-items:center;text-align:center;min-height:110px;color:#a6b3cc}
+.altar,.reveal{text-align:center;padding:14px;background:radial-gradient(ellipse,#314d7c91,transparent 70%)}
+.shake{margin:25px auto;animation:shake 1.25s ease-in forwards}
+.brilliant{background:radial-gradient(ellipse,#ffab3c,#c276fa6e 45%,transparent 70%)}
+@keyframes shake{10%,35%,62%{rotate:10deg}22%,45%,72%{rotate:-10deg}88%{scale:1.15;filter:brightness(1.4)}100%{scale:1.6;filter:brightness(5);opacity:0}}
+.single{animation:show .35s ease-out}.mini{font-size:12px}
+summary{cursor:pointer;color:var(--gold)}
+@media(max-width:760px){.allies{width:23%;bottom:6%;left:3%;z-index:1}.allies>div:nth-child(2){translate:0 -22%}.player{left:18%}}
