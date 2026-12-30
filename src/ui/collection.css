@@ -26,3 +26,5 @@
 .single{animation:show .35s ease-out}.mini{font-size:12px}
 summary{cursor:pointer;color:var(--gold)}
 @media(max-width:760px){.allies{width:23%;bottom:6%;left:3%;z-index:1}.allies>div:nth-child(2){translate:0 -22%}.player{left:18%}}
+.silhouette img,.game .silhouette:disabled img{filter:brightness(0) drop-shadow(0 0 2px #a5b1cb)}
+.game .tile.on{outline:2px solid #fff095;box-shadow:inset 0 0 14px #ffcb5059}
